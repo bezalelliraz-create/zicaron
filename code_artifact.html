@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>זיכרון יומי | אימון ושיקום קוגניטיבי</title>
+    <!-- טעינת Tailwind CSS וגופן עברי נקי -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- אייקונים מ-Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Heebo', 'sans-serif'] },
+                    colors: {
+                        sage: { 50: '#F4F7F5', 100: '#E5ECE7', 200: '#CBD9D0', 500: '#5C7C6B', 600: '#4A6557', 700: '#3B5146' },
+                        cream: '#FAF9F6',
+                        slatecalm: { 50: '#F1F5F8', 200: '#CBD5E1', 500: '#52657A', 700: '#334155' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(186, 230, 253, 0.45) 0px, transparent 52%),
+                radial-gradient(at 90% 15%, rgba(203, 217, 208, 0.50) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(254, 215, 170, 0.35) 0px, transparent 50%),
+                radial-gradient(at 15% 80%, rgba(221, 214, 254, 0.38) 0px, transparent 52%);
+            background-attachment: fixed;
+            color: #334155;
+            font-family: 'Heebo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .watercolor-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -10px rgba(82, 101, 122, 0.08), 0 4px 12px -4px rgba(92, 124, 107, 0.05);
+        }
+        .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-press:active { transform: scale(0.98); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- סרגל עליון -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-sage-100 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="brain" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slatecalm-700 leading-tight">זיכרון יומי</h1>
+                    <p class="text-xs text-sage-600">אימון קוגניטיבי לאקדמיה ועבודה</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="app.openVoiceModal()" class="btn-press bg-white/80 hover:bg-white border border-sage-200 text-slatecalm-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="הגדרות קול אנושי">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-sky-600"></i>
+                    <span class="hidden sm:inline">קול</span>
+                </button>
+                <button onclick="app.navigate('role_select')" class="btn-press bg-white/80 hover:bg-white border border-sage-200 text-slatecalm-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="users" class="w-4 h-4 text-sage-600"></i>
+                    <span id="header-user-label">מטופל</span>
+                </button>
+                <div class="bg-sage-50 border border-sage-200 px-3 py-1.5 rounded-full flex items-center gap-1.5 text-sm font-medium text-sage-700">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                    <span id="header-streak">0</span>
+                    <span class="hidden sm:inline">ימים</span>
+                </div>
+                <button onclick="app.navigate('progress')" class="btn-press bg-slatecalm-50 hover:bg-slatecalm-200/50 text-slatecalm-700 px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="line-chart" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">מעקב</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- באנר משימת זיכרון פרוספקטיבי -->
+    <div id="prospective-bar" class="hidden bg-slatecalm-700 text-white py-2.5 px-4 shadow-md sticky top-[65px] z-20 transition-all">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="font-medium">משימת רקע:</span>
+                <span id="prospective-instruction" class="text-slate-200"></span>
+            </div>
+            <div class="flex items-center gap-3 mr-auto">
+                <span id="prospective-timer" class="hidden font-mono bg-white/10 px-2 py-0.5 rounded text-amber-300">03:00</span>
+                <button onclick="app.triggerProspectiveAction()" class="btn-press bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1 rounded-lg text-xs shadow flex items-center gap-1 transition">
+                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                    <span id="prospective-btn-label">סמן אירוע</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main id="app-container" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8"></main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="bg-slatecalm-700 text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 border border-white/10">
+            <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-sage-200"></i>
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <!-- חלון בחירת קול והתאמת קצב דיבור -->
+    <div id="voice-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="watercolor-card rounded-3xl max-w-md w-full p-6 space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slatecalm-700 flex items-center gap-2">
+                    <i data-lucide="mic" class="w-5 h-5 text-sky-600"></i>
+                    בחירת קול אנושי והקראה
+                </h3>
+                <button onclick="app.closeVoiceModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                כדי לקבל את הקול הכי טבעי, מומלץ לבחור בקול שמסומן כ-<b>Natural / Online</b> (למשל Microsoft Hila או Avri בדפדפן Edge, או Google עברית ב-Chrome).
+            </p>
+            <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900 leading-relaxed">
+                <b>טיפ חשוב:</b> הקול המובנה בדפדפן נקבע לפי מערכת ההפעלה. אם הקול עדיין נשמע רובוטי, פתיחה של האפליקציה בדפדפן <b>Microsoft Edge</b> תיתן אוטומטית את הקולות האנושיים החינמיים בעברית (<b>Hila / Avri</b>) — או שאפשר להקליט את עצמך למטה.
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slatecalm-700">בחר קול עברי:</label>
+                <select id="voice-select" onchange="app.setVoicePreference(this.value)" class="w-full bg-white border border-sage-200 rounded-xl px-3 py-2 text-sm"></select>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slatecalm-700 flex justify-between">
+                    <span>קצב דיבור:</span>
+                    <span id="voice-rate-label" class="text-sky-700 font-mono">0.90x</span>
+                </label>
+                <input id="voice-rate" type="range" min="0.7" max="1.15" step="0.05" value="0.9" oninput="app.setVoiceRate(this.value)" class="w-full accent-sky-600">
+            </div>
+            <div class="border-t border-sage-100 pt-3 space-y-2">
+                <div class="text-xs font-bold text-slatecalm-700 flex items-center gap-1.5">
+                    <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-500"></i>
+                    או הקלט דוגמת קול אנושי משלך:
+                </div>
+                <div class="flex gap-2">
+                    <button id="rec-start-btn" onclick="app.startCustomRecording()" class="btn-press flex-1 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 py-2 rounded-xl text-xs font-bold">התחל הקלטה</button>
+                    <button id="rec-stop-btn" onclick="app.stopCustomRecording()" class="btn-press hidden flex-1 bg-rose-600 text-white py-2 rounded-xl text-xs font-bold animate-pulse">עצור ושמור</button>
+                    <button id="rec-play-btn" onclick="app.playCustomRecording()" class="btn-press hidden bg-sage-600 text-white px-3 py-2 rounded-xl text-xs font-bold">נגן</button>
+                </div>
+                <p id="rec-status" class="text-[11px] text-slate-500"></p>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="app.testVoice()" class="btn-press flex-1 bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5">
+                    <i data-lucide="play" class="w-4 h-4"></i> השמע דוגמה
+                </button>
+                <button onclick="app.closeVoiceModal()" class="btn-press bg-white border border-sage-200 text-slatecalm-700 px-4 py-2.5 rounded-xl text-sm font-medium">שמור וסגור</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONTENT = {
+            workingMemory: {
+                title: 'עדכון לו"ז בוקר במשרד',
+                scenarioText: 'שלום, כאן דניאל מניהול הפרויקטים. יש כמה שינויים להיום: הפגישה עם צוות השיווק שהייתה ב-10:00 הועברה ל-14:30. במקום זה, ב-09:30 יש שיחה דחופה עם הלקוחה מחברת נובה. בנוסף, אל תשכח להעביר את מצגת התקציב עד השעה 11:00 בבוקר, ולפנות למזכירות לאשר חניה עד 16:00.',
+                intro: 'האזן או קרא את ההודעה, ולאחר מכן סדר את המשימות בסדר הכרונולוגי הנכון.',
+                tasks: [
+                    { id: 't1', label: 'שיחה דחופה עם הלקוחה מחברת נובה', timeHint: '09:30', correctOrder: 1 },
+                    { id: 't2', label: 'העברת מצגת התקציב', timeHint: '11:00', correctOrder: 2 },
+                    { id: 't3', label: 'פגישה עם צוות השיווק (מעודכן)', timeHint: '14:30', correctOrder: 3 },
+                    { id: 't4', label: 'אישור חניה במזכירות', timeHint: '16:00', correctOrder: 4 }
+                ]
+            },
+            wmFiltering: {
+                title: 'סינון ומיון מידע מתוך הודעה עמוסה',
+                intro: 'בהודעה שלפניך יש מסיחים רבים. מיין את הפריטים לקטגוריה הנכונה.',
+                audioText: 'היי, רק רציתי להזכיר כמה דברים להיום... בעבודה צריך לשלוח את דוח התקציב לרוני. אה, והחתול של השכנה שוב ישב לי על האוטו הבוקר. מבחינת הלימודים, אל תשכח להגיש את תקציר המאמר בפסיכולוגיה. בערב צריך לקפוץ לסופר לקנות חלב ודגנים, וגם כדאי לתאם פגישת זום עם מנחה הסמינר. אגב, שמעת שפותחים בית קפה חדש למטה?',
+                items: [
+                    { id: 'f1', label: 'שליחת דוח התקציב לרוני', correct: 'עבודה' },
+                    { id: 'f2', label: 'הגשת תקציר המאמר בפסיכולוגיה', correct: 'אקדמיה' },
+                    { id: 'f3', label: 'קניית חלב ודגנים בסופר', correct: 'אישי' },
+                    { id: 'f4', label: 'תיאום פגישת זום עם מנחה הסמינר', correct: 'אקדמיה' },
+                    { id: 'f5', label: 'הזמנת שולחן בבית הקפה החדש', correct: 'מסיח (לא התבקש)' }
+                ]
+            },
+            wmUpdating: {
+                title: 'עדכון מידע דינמי (Mental Updating)',
+                intro: 'עקוב אחר השינויים בזמן אמת ודווח רק על הגרסה הסופית.',
+                audioText: 'התחלנו עם תקציב ציוד של 500 שקלים. בהתחלה הזמנו 2 חצובות ומיקרופון אלחוטי. אחר כך התקציב גדל ב-200 שקלים נוספים. בהמשך ביטלנו חצובה אחת והוספנו במקום זה כבל מאריך. בנוסף, שעת המפגש הוזזה מ-08:00 ל-09:15.',
+                questions: [
+                    { id: 'u1', text: 'מהו תקציב הציוד הסופי?', options: ['500 ש"ח', '600 ש"ח', '700 ש"ח', '300 ש"ח'], correct: 2, explanation: '500 + 200 = 700 ש"ח.' },
+                    { id: 'u2', text: 'איזה ציוד נותר ברשימה הסופית?', options: ['2 חצובות ומיקרופון', 'חצובה אחת, מיקרופון וכבל מאריך', 'מיקרופון וכבל מאריך בלבד', 'חצובה אחת וכבל מאריך'], correct: 1, explanation: 'בוטלה חצובה אחת ונוסף כבל מאריך.' },
+                    { id: 'u3', text: 'מהי שעת המפגש המעודכנת?', options: ['08:00', '08:45', '09:15', '10:00'], correct: 2, explanation: 'השעה הוזזה ל-09:15.' }
+                ]
+            },
+            shortTerm: {
+                title: 'הודעה קולית ממרצה הקורס',
+                audioText: 'היי לכולם, תזכורת לגבי סדנת המחקר ביום חמישי. המפגש עבר מבניין 302 לחדר 405 בקומה הרביעית. לפני המפגש עליכם לקרוא את מאמר מספר 7 על זיכרון אקולוגי, ולהביא עותק מודפס של תקציר העבודה. מועד ההגשה הסופי של הסמינר הוא ב-18 במאי.',
+                questions: [
+                    { id: 'q1', text: 'לאיזה חדר הועבר המפגש?', options: ['חדר 405', 'חדר 302', 'חדר 214', 'לא צוין'], correct: 0, isTrap: false, explanation: 'המפגש עבר לחדר 405.' },
+                    { id: 'q2', text: 'איזה מאמר יש לקרוא?', options: ['מאמר 4', 'מאמר 7', 'מאמר 9', 'פרק המבוא'], correct: 1, isTrap: false, explanation: 'מאמר מספר 7.' },
+                    { id: 'q3', text: 'האם המרצה ביקשה להעלות מצגת למערכת המודל?', options: ['כן, עד יום רביעי', 'כן, עד סוף השבוע', 'לא נאמר בהודעה להעלות מצגת', 'כן, ב-PDF'], correct: 2, isTrap: true, explanation: 'מלכודת קונפבולציה: לא דובר על העלאת מצגת.' },
+                    { id: 'q4', text: 'מהו מועד ההגשה הסופי?', options: ['12 במאי', '18 במאי', '25 במאי', '30 במאי'], correct: 1, isTrap: false, explanation: '18 במאי.' }
+                ]
+            },
+            academicTexts: [
+                {
+                    id: 'acad-psy', topic: 'פסיכולוגיה קוגניטיבית', level: 'בינונית-גבוהה', title: 'מטה-קוגניציה ומניעת שגיאות זיכרון',
+                    keywords: ['מטה-קוגניציה', 'ניטור עצמי', 'קונפבולציה', 'עומס קוגניטיבי'],
+                    headings: ['1. מהי מטה-קוגניציה?', '2. עומס קוגניטיבי וניחושים', '3. יישום אסטרטגיות'],
+                    paragraphs: [
+                        'מטה-קוגניציה מוגדרת כיכולת לחשוב על תהליכי החשיבה של עצמנו ולנטר את רמת ההבנה. ניטור עצמי מפחית משמעותית טעויות של השלמת פערים אוטומטית (קונפבולציות).',
+                        'תחת עומס קוגניטיבי גבוה המוח נוטה להסתמך על סכמות והיגיון כללי במקום שליפה מדויקת, מה שיוצר ביטחון גבוה בטעויות.',
+                        'לפני חזרה לאקדמיה מומלץ לאמץ סריקה מקדימה (כותרות ומילות מפתח) וסיכום כל פסקה במשפט עצמאי אחד.'
+                    ],
+                    questions: [
+                        { id: 'aq1', text: 'מה התוצאה של שיפור הניטור העצמי?', options: ['קריאה מהירה פי 2', 'הפחתת השלמת פערים אוטומטית', 'שכחת פרטים', 'הימנעות מסיכום'], correct: 1, isTrap: false, explanation: 'מפחית קונפבולציות.' },
+                        { id: 'aq2', text: 'באיזה גיל מתפתחת יכולת המטה-קוגניציה?', options: ['גיל 12', 'גיל 18', 'הטקסט אינו מציין גיל', 'גיל 25'], correct: 2, isTrap: true, explanation: 'מלכודת קונפבולציה: לא צוין גיל בטקסט.' },
+                        { id: 'aq3', text: 'מדוע עומס קוגניטיבי גורם לביטחון מוטעה?', options: ['המוח מסתמך על סכמות והיגיון כללי', 'שינה מועטה', 'שגיאות בהרצאות', 'דמיון מפותח'], correct: 0, isTrap: false, explanation: 'הסתמכות על סכמות במקום שליפה מדויקת.' }
+                    ]
+                }
+            ]
+        };
+
+        const DAILY_LIFE_SCENARIOS = {
+            young: [
+                { title: 'תיאום מפגש חברים וסופ"ש', audioText: 'היי, לגבי שישי בערב: ניפגש ב-20:30 אצל עומר, אבל לפני זה צריך לקפוץ לקחת שתייה קלה ושתי חבילות פיצוחים. מיכל תביא את משחק הקופסה, ונועם ביקש שנאסוף אותו מהרכבת ב-20:00.' }
+            ],
+            adult: [
+                { title: 'ארגון בית, קופת חולים וקניות', audioText: 'בוקר טוב, כמה דברים להיום: התור לרופא המשפחה הועבר מ-16:00 ל-17:15. בדרך חזרה צריך לאסוף מרשם מבית המרקחת, ולקנות בסופר שמן זית, ירקות לסלט ודגים לשבת.' }
+            ]
+        };
+
+        const WORD_LISTS_BY_DAY = [
+            { morning: ['מפתח', 'עגבנייה', 'מחברת', 'מטרייה'], afternoon: ['אוזניות', 'דרכון', 'קינמון', 'שעון'] },
+            { morning: ['סוללה', 'מלפפון', 'כרית', 'עט'], afternoon: ['משקפיים', 'מעטפה', 'דבש', 'חבל'] },
+            { morning: ['כוס', 'גרב', 'אבן', 'פנס'], afternoon: ['ארנק', 'בצל', 'מחק', 'כובע'] }
+        ];
+
+        function getTodayWords() {
+            const idx = new Date().getDay() % WORD_LISTS_BY_DAY.length;
+            return WORD_LISTS_BY_DAY[idx];
+        }
+
+        function getTodayScenario(age) {
+            const group = (age && Number(age) < 30) ? 'young' : 'adult';
+            return DAILY_LIFE_SCENARIOS[group][0];
+        }
+
+        const STORAGE_KEY = 'daily_memory_app_multi_v3';
+
+        const createEmptyPatientState = (name, track, age = 25) => ({
+            name, track, age, streak: 0, lastPracticeDate: null,
+            dailyChecklistDate: null,
+            dailyCompleted: { wm: false, stm: false, academic: false, reflection: false },
+            wmSubCompleted: { schedule: false, filter: false, update: false },
+            schedule: { morningTime: '08:30', afternoonTime: '13:30', eveningTime: '20:00' },
+            profile: {
+                completed: false,
+                gender: '',
+                lifeStatus: '',
+                occupations: [],
+                interests: [],
+                functionalGoal: ''
+            },
+            wordsProgress: {
+                date: null,
+                morningDone: false,
+                morningStrategy: '',
+                afternoonDone: false,
+                afternoonStrategy: '',
+                eveningDone: false
+            },
+            sessions: [],
+            lastImprovePoint: 'לעצור רגע לפני שעונים ולוודא האם אני זוכר בוודאות או רק משער לפי היגיון.'
+        });
+
+        const defaultMultiState = {
+            currentRole: 'patient',
+            currentPatientId: 'p1',
+            patients: {
+                p1: createEmptyPatientState('דנה כהן', 'הכנה לאקדמיה (פסיכולוגיה)', 24),
+                p2: createEmptyPatientState('יונתן לוי', 'חזרה לעבודה (ניהול פרויקטים)', 34),
+                p3: createEmptyPatientState('נועה אברהם', 'הכנה לאקדמיה (מדעי המחשב)', 22)
+            }
+        };
+
+        const app = {
+            store: null, data: null, currentView: 'dashboard',
+            prospective: { active: false, type: null, timerId: null, secondsLeft: 0, clickedCount: 0, completed: false },
+            sessionTemp: { moduleName: '', strategy: '', notes: '', answers: {}, results: null },
+            availableVoices: [],
+            voiceSettings: { name: localStorage.getItem('dm_voice_name') || '', rate: parseFloat(localStorage.getItem('dm_voice_rate')) || 0.90 },
+            mediaRecorder: null,
+            recordedChunks: [],
+            customAudioUrl: null,
+
+            initVoices() {
+                if (!('speechSynthesis' in window)) return;
+                const load = () => {
+                    const all = window.speechSynthesis.getVoices() || [];
+                    if (all.length) this.availableVoices = all;
+                };
+                load();
+                window.speechSynthesis.onvoiceschanged = load;
+            },
+
+            getBestHebrewVoice() {
+                const voices = (this.availableVoices.length ? this.availableVoices : (window.speechSynthesis?.getVoices() || []));
+                if (!voices.length) return null;
+                if (this.voiceSettings.name) {
+                    const saved = voices.find(v => v.name === this.voiceSettings.name);
+                    if (saved) return saved;
+                }
+                const he = voices.filter(v => (v.lang || '').toLowerCase().startsWith('he') || (v.lang || '').toLowerCase().startsWith('iw'));
+                if (!he.length) return null;
+                const score = (v) => {
+                    const n = (v.name || '').toLowerCase();
+                    if (/hila|avri/.test(n) && /natural|online|neural/.test(n)) return 100;
+                    if (/natural|neural|online/.test(n)) return 90;
+                    if (/google/.test(n)) return 80;
+                    if (/carmit|asaf/.test(n)) return 70;
+                    return 10;
+                };
+                return [...he].sort((a, b) => score(b) - score(a))[0];
+            },
+
+            openVoiceModal() {
+                const modal = document.getElementById('voice-modal');
+                const select = document.getElementById('voice-select');
+                const rateInput = document.getElementById('voice-rate');
+                const rateLabel = document.getElementById('voice-rate-label');
+                const voices = (this.availableVoices.length ? this.availableVoices : (window.speechSynthesis?.getVoices() || []));
+                const he = voices.filter(v => (v.lang || '').toLowerCase().startsWith('he') || (v.lang || '').toLowerCase().startsWith('iw'));
+                const list = he.length ? he : voices;
+                const currentBest = this.getBestHebrewVoice();
+                select.innerHTML = list.length
+                    ? list.map(v => `<option value="${v.name}" ${(currentBest && currentBest.name === v.name) ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('')
+                    : `<option value="">לא נמצאו קולות זמינים בדפדפן</option>`;
+                rateInput.value = this.voiceSettings.rate;
+                rateLabel.textContent = `${this.voiceSettings.rate.toFixed(2)}x`;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            },
+
+            closeVoiceModal() {
+                const modal = document.getElementById('voice-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+
+            setVoicePreference(name) {
+                this.voiceSettings.name = name;
+                localStorage.setItem('dm_voice_name', name);
+            },
+
+            setVoiceRate(val) {
+                const r = parseFloat(val) || 0.90;
+                this.voiceSettings.rate = r;
+                localStorage.setItem('dm_voice_rate', String(r));
+                const lbl = document.getElementById('voice-rate-label');
+                if (lbl) lbl.textContent = `${r.toFixed(2)}x`;
+            },
+
+            testVoice() {
+                this.speak('שלום! זהו ניסיון הקראה בקול שנבחר לתרגול הזיכרון היומי שלך. נשמע נעים וברור?');
+            },
+
+            async startCustomRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    this.recordedChunks = [];
+                    this.mediaRecorder = new MediaRecorder(stream);
+                    this.mediaRecorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) this.recordedChunks.push(e.data);
+                    };
+                    this.mediaRecorder.onstop = () => {
+                        const blob = new Blob(this.recordedChunks, { type: 'audio/webm' });
+                        if (this.customAudioUrl) URL.revokeObjectURL(this.customAudioUrl);
+                        this.customAudioUrl = URL.createObjectURL(blob);
+                        document.getElementById('rec-play-btn')?.classList.remove('hidden');
+                        const status = document.getElementById('rec-status');
+                        if (status) status.textContent = 'ההקלטה נשמרה! לחץ על "נגן" כדי לשמוע.';
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    this.mediaRecorder.start();
+                    document.getElementById('rec-start-btn')?.classList.add('hidden');
+                    document.getElementById('rec-stop-btn')?.classList.remove('hidden');
+                    const status = document.getElementById('rec-status');
+                    if (status) status.textContent = 'מקליט כעת... דבר למיקרופון.';
+                } catch (err) {
+                    this.showToast('לא ניתן לגשת למיקרופון בדפדפן זה', 'alert-circle');
+                }
+            },
+
+            stopCustomRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+                    this.mediaRecorder.stop();
+                }
+                document.getElementById('rec-stop-btn')?.classList.add('hidden');
+                document.getElementById('rec-start-btn')?.classList.remove('hidden');
+            },
+
+            playCustomRecording() {
+                if (!this.customAudioUrl) return;
+                const audio = new Audio(this.customAudioUrl);
+                audio.play();
+            },
+
+            loadData() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        this.store = JSON.parse(saved);
+                    } else {
+                        this.store = JSON.parse(JSON.stringify(defaultMultiState));
+                    }
+                } catch (e) {
+                    this.store = JSON.parse(JSON.stringify(defaultMultiState));
+                }
+                if (!this.store || !this.store.patients) {
+                    this.store = JSON.parse(JSON.stringify(defaultMultiState));
+                }
+            },
+
+            saveData() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.store));
+                } catch (e) {
+                    console.warn('Could not save data', e);
+                }
+            },
+
+            syncActivePatient() {
+                const pid = this.store.currentPatientId || 'p1';
+                this.data = this.store.patients[pid] || Object.values(this.store.patients)[0];
+                const today = new Date().toLocaleDateString('he-IL');
+                if (this.data.dailyChecklistDate !== today) {
+                    this.data.dailyChecklistDate = today;
+                    this.data.dailyCompleted = { wm: false, stm: false, academic: false, reflection: false };
+                    this.data.wmSubCompleted = { schedule: false, filter: false, update: false };
+                    this.data.wordsProgress = { date: today, morningDone: false, morningStrategy: '', afternoonDone: false, afternoonStrategy: '', eveningDone: false };
+                    this.saveData();
+                }
+                if (!this.data.wmSubCompleted) {
+                    this.data.wmSubCompleted = { schedule: false, filter: false, update: false };
+                }
+                const userLabel = document.getElementById('header-user-label');
+                if (userLabel && this.data) userLabel.textContent = this.data.name;
+            },
+
+            selectPatient(pid) {
+                if (!this.store.patients[pid]) return;
+                this.store.currentPatientId = pid;
+                this.saveData();
+                this.syncActivePatient();
+                this.updateHeaderStreak();
+                if (!this.data.profile || !this.data.profile.completed) {
+                    this.navigate('onboarding');
+                } else {
+                    this.navigate('dashboard');
+                }
+            },
+
+            updateHeaderStreak() {
+                const el = document.getElementById('header-streak');
+                if (el && this.data) el.textContent = this.data.streak || 0;
+            },
+
+            markDailyTaskDone(key) {
+                if (!this.data) return;
+                if (!this.data.dailyCompleted) this.data.dailyCompleted = {};
+                this.data.dailyCompleted[key] = true;
+                this.saveData();
+            },
+
+            init() {
+                this.initVoices();
+                this.loadData();
+                this.syncActivePatient();
+                this.updateHeaderStreak();
+                if (!this.data.profile || !this.data.profile.completed) {
+                    this.navigate('onboarding');
+                } else {
+                    this.navigate('dashboard');
+                }
+            },
+
+            speak(text, rateOverride = null) {
+                if (!('speechSynthesis' in window)) {
+                    this.showToast('הדפדפן אינו תומך בהקראה קולית', 'alert-circle');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const voice = this.getBestHebrewVoice();
+                const rate = rateOverride || this.voiceSettings.rate || 0.90;
+                const sentences = String(text).split(/(?<=[.!?])\s+/).filter(Boolean);
+                sentences.forEach((part) => {
+                    const u = new SpeechSynthesisUtterance(part);
+                    u.lang = 'he-IL';
+                    u.rate = rate;
+                    u.pitch = 1.0;
+                    if (voice) u.voice = voice;
+                    window.speechSynthesis.speak(u);
+                });
+                const label = voice ? `מקריא בקול: ${voice.name}` : 'מנגן הקראה קולית...';
+                this.showToast(label, 'volume-2');
+            },
+
+            saveProfile() {
+                if (!this.data) return;
+                const gender = document.getElementById('prof-gender')?.value || '';
+                const age = parseInt(document.getElementById('prof-age')?.value, 10);
+                const lifeStatus = document.getElementById('prof-status')?.value || '';
+                const occupations = Array.from(document.querySelectorAll('input[name="prof-occ"]:checked')).map(el => el.value);
+                const interests = Array.from(document.querySelectorAll('input[name="prof-int"]:checked')).map(el => el.value);
+                const functionalGoal = document.getElementById('prof-goal')?.value.trim() || '';
+                const morningTime = document.getElementById('prof-morning-time')?.value || '08:30';
+                const afternoonTime = document.getElementById('prof-afternoon-time')?.value || '13:30';
+                const eveningTime = document.getElementById('prof-evening-time')?.value || '20:00';
+
+                if (!isNaN(age) && age >= 10 && age <= 100) this.data.age = age;
+                this.data.schedule = { morningTime, afternoonTime, eveningTime };
+                this.data.profile = { completed: true, gender, lifeStatus, occupations, interests, functionalGoal };
+                this.saveData();
+                this.requestNotificationPermission();
+                this.showToast('הפרופיל ושעות התזכורת נשמרו בהצלחה!');
+                this.navigate('dashboard');
+            },
+
+            requestNotificationPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission().then(perm => {
+                        if (perm === 'granted') {
+                            this.showToast('התראות הטלפון/דפדפן הופעלו בהצלחה!', 'bell-ring');
+                        }
+                    });
+                }
+            },
+
+            startReminderWatcher() {
+                if (this._reminderInterval) clearInterval(this._reminderInterval);
+                this._reminderInterval = setInterval(() => {
+                    if (!this.data || !this.data.schedule) return;
+                    const now = new Date();
+                    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                    const wp = this.data.wordsProgress || {};
+                    const sch = this.data.schedule;
+                    const notify = (title, body, key) => {
+                        const firedKey = `${new Date().toLocaleDateString('he-IL')}_${key}`;
+                        if (this._lastNotified === firedKey) return;
+                        this._lastNotified = firedKey;
+                        this.showToast(`${title}: ${body}`, 'bell-ring');
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            const n = new Notification(title, { body, dir: 'rtl', lang: 'he' });
+                            n.onclick = () => { window.focus(); this.navigate('words'); };
+                        }
+                    };
+                    if (!wp.morningDone && hhmm === sch.morningTime) {
+                        notify('זיכרון יומי — תרגול בוקר', 'הגיע הזמן לרשימת המילים של הבוקר!', 'morning');
+                    } else if (wp.morningDone && !wp.afternoonDone && hhmm === sch.afternoonTime) {
+                        notify('זיכרון יומי — תרגול צהריים', 'הגיע הזמן לרשימת המילים של הצהריים!', 'afternoon');
+                    } else if (wp.afternoonDone && !wp.eveningDone && hhmm === sch.eveningTime) {
+                        notify('זיכרון יומי — בדיקת ערב', 'הגיע הזמן לבדוק אילו מילים זכרת היום!', 'evening');
+                    }
+                }, 20000);
+            },
+
+            isTimeReached(hhmm) {
+                if (!hhmm) return true;
+                const [th, tm] = hhmm.split(':').map(Number);
+                const now = new Date();
+                return (now.getHours() * 60 + now.getMinutes()) >= (th * 60 + tm);
+            },
+
+            init() {
+                this.initVoices();
+                this.loadData();
+                this.syncActivePatient();
+                this.updateHeaderStreak();
+                this.startReminderWatcher();
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('role') === 'therapist') {
+                    this.store.currentRole = 'therapist';
+                    this.navigate('therapist');
+                    return;
+                }
+                if (!this.data.profile || !this.data.profile.completed) {
+                    this.navigate('onboarding');
+                } else {
+                    this.navigate('dashboard');
+                }
+            },
+
+            showToast(text, icon = 'check-circle') {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-text').textContent = text;
+                document.getElementById('toast-icon').setAttribute('data-lucide', icon);
+                lucide.createIcons();
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3000);
+            },
+
+            stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); },
+
+            startProspectiveTask(type) {
+                this.clearProspectiveTask();
+                this.prospective.active = true; this.prospective.type = type; this.prospective.clickedCount = 0; this.prospective.completed = false;
+                document.getElementById('prospective-bar').classList.remove('hidden');
+                const instr = document.getElementById('prospective-instruction');
+                const timerEl = document.getElementById('prospective-timer');
+                const btnLabel = document.getElementById('prospective-btn-label');
+                if (type === 'time') {
+                    this.prospective.secondsLeft = 180;
+                    instr.textContent = 'בעוד 3 דקות לחץ על "הגש מטלה".';
+                    btnLabel.textContent = 'הגש מטלה';
+                    timerEl.classList.remove('hidden');
+                    this.prospective.timerId = setInterval(() => {
+                        this.prospective.secondsLeft--;
+                        const m = Math.floor(Math.max(0, this.prospective.secondsLeft) / 60).toString().padStart(2, '0');
+                        const s = (Math.max(0, this.prospective.secondsLeft) % 60).toString().padStart(2, '0');
+                        timerEl.textContent = `${m}:${s}`;
+                    }, 1000);
+                } else {
+                    instr.textContent = 'כשמופיעה המילה "מועד" או "תקציב", לחץ על "סמן אירוע".';
+                    btnLabel.textContent = 'סמן אירוע';
+                    timerEl.classList.add('hidden');
+                }
+            },
+
+            triggerProspectiveAction() {
+                this.prospective.clickedCount++; this.prospective.completed = true;
+                this.showToast(`דווחה משימת רקע (${this.prospective.clickedCount})`, 'star');
+            },
+
+            clearProspectiveTask() {
+                if (this.prospective.timerId) clearInterval(this.prospective.timerId);
+                this.prospective.active = false;
+                document.getElementById('prospective-bar').classList.add('hidden');
+            },
+
+            navigate(view) {
+                this.stopSpeech(); this.currentView = view;
+                const c = document.getElementById('app-container');
+                if (view === 'role_select') { this.clearProspectiveTask(); c.innerHTML = this.renderRoleSelect(); }
+                else if (view === 'therapist') { this.clearProspectiveTask(); c.innerHTML = this.renderTherapistDashboard(); }
+                else if (view === 'onboarding') { this.clearProspectiveTask(); c.innerHTML = this.renderOnboarding(); }
+                else if (view === 'dashboard') { this.clearProspectiveTask(); c.innerHTML = this.renderDashboard(); }
+                else if (view === 'wm') { this.sessionTemp = { moduleName: 'זיכרון עבודה', answers: {}, results: null }; this.startProspectiveTask('time'); c.innerHTML = this.renderWorkingMemoryMenu(); }
+                else if (view === 'stm') { this.sessionTemp = { moduleName: 'זיכרון לטווח קצר', strategy: 'חלוקה לקטגוריות', answers: {}, results: null }; this.startProspectiveTask('event'); c.innerHTML = this.renderShortTermStep1(); }
+                else if (view === 'academic') { this.sessionTemp = { moduleName: 'טקסט אקדמי', answers: {}, results: null }; this.startProspectiveTask('event'); c.innerHTML = this.renderAcademicSelector(); }
+                else if (view === 'words') { this.clearProspectiveTask(); c.innerHTML = this.renderWordsModule(); }
+                else if (view === 'evening_summary') { this.clearProspectiveTask(); c.innerHTML = this.renderEveningSummary(); }
+                else if (view === 'reflection') { this.clearProspectiveTask(); c.innerHTML = this.renderReflection(); }
+                else if (view === 'progress') { this.clearProspectiveTask(); c.innerHTML = this.renderProgressDashboard(); }
+                lucide.createIcons(); window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            renderRoleSelect() {
+                return `<div class="fade-in max-w-2xl mx-auto space-y-6">
+                    <div class="watercolor-card rounded-3xl p-6 text-center space-y-2">
+                        <h2 class="text-2xl font-bold text-slatecalm-700">כניסה למערכת זיכרון יומי</h2>
+                        <p class="text-sm text-slate-600">כל מטופל רואה רק את הנתונים שלו. ניתן להתאים גיל לכל מטופל.</p>
+                    </div>
+                    <button onclick="app.navigate('therapist')" class="btn-press w-full watercolor-card rounded-3xl p-5 border-2 border-indigo-200 hover:border-indigo-400 flex items-center justify-between gap-3 transition">
+                        <div class="flex items-center gap-3 text-right">
+                            <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                                <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-indigo-900">כניסת מטפלת — לוח בקרה מרוכז</div>
+                                <div class="text-xs text-slate-500">מעקב יומי ותקופתי אחר כל המטופלים במקביל</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-left" class="w-5 h-5 text-indigo-600"></i>
+                    </button>
+                    <div class="watercolor-card rounded-3xl p-6 space-y-3">
+                        ${Object.entries(this.store.patients).map(([pid, p]) => `
+                            <div class="bg-white/90 border border-sage-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                                <button onclick="app.selectPatient('${pid}')" class="text-right flex-1">
+                                    <div class="font-bold text-slatecalm-700">${p.name}</div>
+                                    <div class="text-xs text-slate-500">${p.track}</div>
+                                </button>
+                                <label class="text-xs text-slate-500 flex items-center gap-1">גיל:
+                                    <input type="number" min="10" max="100" value="${p.age || 25}" onchange="app.updatePatientAge('${pid}', this.value)" class="w-14 bg-cream border border-sage-200 rounded-lg px-2 py-1 text-center">
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            },
+
+            renderTherapistDashboard() {
+                const patients = Object.entries(this.store.patients || {});
+                const userLabel = document.getElementById('header-user-label');
+                if (userLabel) userLabel.textContent = 'מצב מטפלת';
+
+                const rowsHtml = patients.map(([pid, p]) => {
+                    const dc = p.dailyCompleted || {};
+                    const doneCount = Object.values(dc).filter(Boolean).length;
+                    const pct = Math.round((doneCount / 4) * 100);
+                    const sessions = p.sessions || [];
+                    const avgAcc = sessions.length
+                        ? Math.round(sessions.reduce((s, x) => s + (x.accuracy || 0), 0) / sessions.length)
+                        : null;
+                    const lastSession = sessions[0];
+                    const wp = p.wordsProgress || {};
+                    const wordsStatus = [
+                        wp.morningDone ? 'בוקר ✓' : 'בוקר ○',
+                        wp.afternoonDone ? 'צהריים ✓' : 'צהריים ○',
+                        wp.eveningDone ? 'ערב ✓' : 'ערב ○'
+                    ].join(' | ');
+
+                    return `
+                        <div class="bg-white/90 border border-sage-200 rounded-2xl p-5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-bold text-lg text-slatecalm-700">${p.name} <span class="text-xs font-normal text-slate-500">(גיל ${p.age || '—'})</span></div>
+                                    <div class="text-xs text-slate-500">${p.track || ''}</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">רצף: ${p.streak || 0} ימים</span>
+                                    <button onclick="app.selectPatient('${pid}')" class="btn-press text-xs bg-sage-600 hover:bg-sage-700 text-white px-3 py-1.5 rounded-xl font-bold">פתח תיק מטופל</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-sage-50/70 rounded-xl p-3">
+                                    <div class="text-slate-500 mb-1">ביצוע צ'ק-ליסט יומי</div>
+                                    <div class="font-bold text-sage-800 text-sm">${doneCount}/4 משימות (${pct}%)</div>
+                                    <div class="w-full bg-sage-200/70 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                                        <div class="bg-sage-600 h-1.5 rounded-full" style="width:${pct}%"></div>
+                                    </div>
+                                </div>
+                                <div class="bg-sky-50/70 rounded-xl p-3">
+                                    <div class="text-slate-500 mb-1">דיוק ממוצע</div>
+                                    <div class="font-bold text-sky-800 text-sm">${avgAcc !== null ? avgAcc + '%' : 'אין עדיין נתונים'}</div>
+                                    <div class="text-[11px] text-slate-500 mt-1">סה"כ תרגולים: ${sessions.length}</div>
+                                </div>
+                                <div class="bg-indigo-50/70 rounded-xl p-3">
+                                    <div class="text-slate-500 mb-1">זכירת מילים (היום)</div>
+                                    <div class="font-bold text-indigo-900 text-xs">${wordsStatus}</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+                                <div><b>נקודה לשימור אחרונה:</b> ${lastSession ? lastSession.keep : 'טרם דווח'}</div>
+                                <div><b>נקודה לשיפור אחרונה:</b> ${p.lastImprovePoint || 'טרם דווח'}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `<div class="fade-in space-y-5">
+                    <div class="watercolor-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold text-indigo-950">לוח בקרה למטפלת</h2>
+                            <p class="text-xs text-slate-600">תצוגה מרוכזת של כל המטופלים — המטופלים אינם רואים זה את זה.</p>
+                        </div>
+                        <button onclick="app.navigate('role_select')" class="btn-press bg-white border border-sage-200 text-slatecalm-700 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה לבחירת משתמש
+                        </button>
+                    </div>
+                    <div class="space-y-4">${rowsHtml}</div>
+                </div>`;
+            },
+
+            renderOnboarding() {
+                const p = this.data.profile || {};
+                const occList = ['לימודים אקדמיים', 'עבודה / קריירה', 'ניהול בית ומשפחה', 'ספורט וכושר', 'פנאי ותחביבים', 'חברה והתנדבות'];
+                const intList = ['טכנולוגיה', 'מוזיקה ותרבות', 'בישול ואפייה', 'טיולים וטבע', 'כלכלה וניהול', 'בריאות ופסיכולוגיה', 'ספרות ואקטואליה'];
+                const occSelected = p.occupations || [];
+                const intSelected = p.interests || [];
+
+                return `<div class="fade-in max-w-2xl mx-auto space-y-5">
+                    <div class="watercolor-card rounded-3xl p-6 space-y-5">
+                        <div class="space-y-1">
+                            <h2 class="text-2xl font-bold text-slatecalm-700">שאלון אישי ועיסוקי – ${this.data.name}</h2>
+                            <p class="text-sm text-slate-600">כדי להתאים עבורך תרגולים אקולוגיים מהחיים האמיתיים, נשמח להכיר אותך קצת יותר.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">גיל
+                                <input id="prof-age" type="number" min="10" max="100" value="${this.data.age || 25}" class="w-full bg-white border border-sage-200 rounded-xl px-3 py-2 text-sm font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">מגדר
+                                <select id="prof-gender" class="w-full bg-white border border-sage-200 rounded-xl px-3 py-2 text-sm font-normal">
+                                    <option value="">בחר...</option>
+                                    <option value="אישה" ${p.gender === 'אישה' ? 'selected' : ''}>אישה</option>
+                                    <option value="גבר" ${p.gender === 'גבר' ? 'selected' : ''}>גבר</option>
+                                    <option value="אחר / מעדיף לא לציין" ${p.gender === 'אחר / מעדיף לא לציין' ? 'selected' : ''}>אחר / מעדיף לא לציין</option>
+                                </select>
+                            </label>
+                            <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">סטטוס בחיים
+                                <select id="prof-status" class="w-full bg-white border border-sage-200 rounded-xl px-3 py-2 text-sm font-normal">
+                                    <option value="">בחר...</option>
+                                    <option value="רווק/ה" ${p.lifeStatus === 'רווק/ה' ? 'selected' : ''}>רווק/ה</option>
+                                    <option value="בזוגיות" ${p.lifeStatus === 'בזוגיות' ? 'selected' : ''}>בזוגיות</option>
+                                    <option value="נשוי/אה / הורה" ${p.lifeStatus === 'נשוי/אה / הורה' ? 'selected' : ''}>נשוי/אה / הורה</option>
+                                    <option value="סטודנט/ית" ${p.lifeStatus === 'סטודנט/ית' ? 'selected' : ''}>סטודנט/ית</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold text-slatecalm-700">עיסוקים מרכזיים ביומיום (ניתן לסמן כמה):</div>
+                            <div class="flex flex-wrap gap-2">
+                                ${occList.map(o => `<label class="cursor-pointer bg-white border border-sage-200 rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5">
+                                    <input type="checkbox" name="prof-occ" value="${o}" ${occSelected.includes(o) ? 'checked' : ''} class="accent-sage-600"> ${o}
+                                </label>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold text-slatecalm-700">תחומי עניין אישיים:</div>
+                            <div class="flex flex-wrap gap-2">
+                                ${intList.map(i => `<label class="cursor-pointer bg-white border border-sky-200 rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5">
+                                    <input type="checkbox" name="prof-int" value="${i}" ${intSelected.includes(i) ? 'checked' : ''} class="accent-sky-600"> ${i}
+                                </label>`).join('')}
+                            </div>
+                        </div>
+
+                        <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">מטרה תפקודית חשובה עבורי בזיכרון:
+                            <textarea id="prof-goal" rows="2" placeholder="לדוגמה: לזכור פרטים משיחות בעבודה, לסכם מאמרים בלימודים..." class="w-full bg-white border border-sage-200 rounded-xl p-3 text-sm font-normal">${p.functionalGoal || ''}</textarea>
+                        </label>
+
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3">
+                            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                מתי תרצה לקבל תזכורת לתרגול המילים היומי?
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">רשימת בוקר
+                                    <input id="prof-morning-time" type="time" value="${(this.data.schedule && this.data.schedule.morningTime) || '08:30'}" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm font-normal">
+                                </label>
+                                <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">רשימת צהריים
+                                    <input id="prof-afternoon-time" type="time" value="${(this.data.schedule && this.data.schedule.afternoonTime) || '13:30'}" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm font-normal">
+                                </label>
+                                <label class="text-xs font-bold text-slatecalm-700 space-y-1 block">בדיקת שליפה בערב
+                                    <input id="prof-evening-time" type="time" value="${(this.data.schedule && this.data.schedule.eveningTime) || '20:00'}" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm font-normal">
+                                </label>
+                            </div>
+                            <p class="text-[11px] text-amber-800">בשעות שתגדיר תישלח התראה, וכל שלב ייפתח רק לאחר השעה שבחרת.</p>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="app.saveProfile()" class="btn-press flex-1 bg-sage-600 hover:bg-sage-700 text-white py-3 rounded-xl font-bold text-sm">שמור פרופיל והתחל תרגול</button>
+                            <button onclick="app.navigate('dashboard')" class="btn-press bg-white border border-slate-200 text-slate-600 px-4 py-3 rounded-xl text-sm">דלג בינתיים</button>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            renderDashboard() {
+                const dc = this.data.dailyCompleted || {};
+                const prof = this.data.profile || {};
+                const tasks = [
+                    { key: 'wm', label: 'זיכרון עבודה ויומי', route: 'wm' },
+                    { key: 'stm', label: 'זיכרון שמיעתי לטווח קצר', route: 'stm' },
+                    { key: 'academic', label: 'טקסט אקדמי ומבחן זיהוי', route: 'academic' },
+                    { key: 'reflection', label: 'הערכה אישית (שימור/שיפור)', route: 'reflection' }
+                ];
+                const done = tasks.filter(t => dc[t.key]).length;
+                const pct = Math.round((done / tasks.length) * 100);
+                const wp = this.data.wordsProgress || {};
+                const currentStage = !wp.morningDone ? 'רשימת בוקר ממתינה' : (!wp.afternoonDone ? 'רשימת צהריים ממתינה' : (!wp.eveningDone ? 'שליפת ערב ממתינה' : 'הושלמו כל 3 השלבים'));
+
+                return `<div class="fade-in space-y-6">
+                    <!-- צ'ק-ליסט יומי -->
+                    <div class="watercolor-card rounded-3xl p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-xl font-bold text-slatecalm-700">שלום ${this.data.name}! המשימות שלך להיום</h2>
+                                <p class="text-xs text-slate-600">סיכום סוף יום מתוכנן לשעה <b>${this.data.schedule.eveningTime}</b>${prof.functionalGoal ? ` • מטרה: "${prof.functionalGoal}"` : ''}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="app.navigate('onboarding')" class="btn-press text-xs bg-white/80 hover:bg-white border border-sage-200 text-slatecalm-700 px-2.5 py-1.5 rounded-full flex items-center gap-1">
+                                    <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> פרופיל אישי
+                                </button>
+                                <span class="text-xs font-bold bg-sage-100 text-sage-800 px-3 py-1.5 rounded-full">${done}/${tasks.length} (${pct}%)</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full bg-sage-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-sage-500 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            ${tasks.map(t => `
+                                <button onclick="app.navigate('${t.route}')" class="btn-press text-right bg-white/85 hover:bg-white border ${dc[t.key] ? 'border-sage-400 bg-sage-50/70' : 'border-sage-100'} rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full flex items-center justify-center ${dc[t.key] ? 'bg-sage-500 text-white' : 'border-2 border-slate-300'}">
+                                            ${dc[t.key] ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                                        </span>
+                                        <span class="font-semibold text-sm text-slatecalm-700">${t.label}</span>
+                                    </div>
+                                    <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- מודול זכירת מילים בוקר / צהריים / ערב -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="app.navigate('words')" class="btn-press watercolor-card rounded-3xl p-5 text-right flex items-center justify-between gap-3 hover:border-amber-300 transition">
+                            <div class="space-y-1">
+                                <div class="text-xs font-bold text-amber-700">זכירת מילים והקשרים</div>
+                                <div class="font-bold text-slatecalm-700">בוקר • צהריים • ערב</div>
+                                <div class="text-xs text-slate-500">${currentStage}</div>
+                            </div>
+                            <i data-lucide="chevron-left" class="w-5 h-5 text-amber-600"></i>
+                        </button>
+
+                        <button onclick="app.navigate('evening_summary')" class="btn-press watercolor-card rounded-3xl p-5 text-right flex items-center justify-between gap-3 hover:border-indigo-300 transition">
+                            <div class="space-y-1">
+                                <div class="text-xs font-bold text-indigo-700">סיכום סוף יום</div>
+                                <div class="font-bold text-slatecalm-700">מסקנות והצעות לייעול</div>
+                                <div class="text-xs text-slate-500">שעה קבועה: ${this.data.schedule.eveningTime}</div>
+                            </div>
+                            <i data-lucide="chevron-left" class="w-5 h-5 text-indigo-600"></i>
+                        </button>
+                    </div>
+
+                    <!-- תזכורת לשיפור מאתמול -->
+                    <div class="watercolor-card rounded-2xl p-4 border-r-4 border-r-sage-500 flex items-start gap-3">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-sage-600 shrink-0 mt-0.5"></i>
+                        <div class="text-sm">
+                            <div class="font-bold text-slatecalm-700">תזכורת מהאימון הקודם לשיפור היום:</div>
+                            <p class="text-slate-600">${this.data.lastImprovePoint || 'לעצור רגע לפני שעונים ולוודא האם אני זוכר בוודאות או משער.'}</p>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            renderWordsModule() {
+                const wp = this.data.wordsProgress;
+                const sch = this.data.schedule;
+                const words = getTodayWords();
+
+                let activeStageHtml = '';
+
+                if (!wp.morningDone) {
+                    activeStageHtml = `
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-amber-900">שלב 1: רשימת בוקר (4 מילים מקטגוריות שונות)</h3>
+                                <span class="text-xs text-amber-700 font-medium">שעה מוגדרת: ${sch.morningTime}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="app.speak('רשימת הבוקר: ${words.morning.join(', ')}', 0.88)" class="btn-press bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i> השמע את מילות הבוקר
+                                </button>
+                                <button onclick="document.getElementById('morning-words-box').classList.toggle('hidden')" class="btn-press bg-white border border-amber-300 text-amber-800 px-4 py-2 rounded-xl text-sm font-medium">
+                                    הצג / הסתר מילים
+                                </button>
+                            </div>
+                            <div id="morning-words-box" class="hidden flex flex-wrap gap-2 pt-2">
+                                ${words.morning.map(w => `<span class="bg-white border border-amber-200 px-3 py-1.5 rounded-full text-sm font-bold">${w}</span>`).join('')}
+                            </div>
+                            <div class="space-y-1.5 pt-2 border-t border-amber-200/70">
+                                <label class="text-xs font-bold text-amber-950 block">באיזו אסטרטגיה בחרת כדי לזכור את רשימת הבוקר?</label>
+                                <textarea id="morning-strat-input" rows="2" placeholder="לדוגמה: יצרתי סיפור בו פתחתי דלת עם מפתח וראיתי עגבנייה..." class="w-full rounded-xl border border-amber-200 p-3 text-sm bg-white"></textarea>
+                            </div>
+                            <button onclick="app.completeWordStage('morning')" class="btn-press w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-xl font-bold">
+                                סיימתי ללמוד — נעל את רשימת הבוקר עד הערב
+                            </button>
+                        </div>
+                    `;
+                } else if (!wp.afternoonDone) {
+                    if (!this.isTimeReached(sch.afternoonTime)) {
+                        activeStageHtml = `
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-sky-100 text-sky-700 flex items-center justify-center">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-slatecalm-700">כל הכבוד! רשימת הבוקר הושלמה וננעלה</h3>
+                                <p class="text-sm text-slate-600">רשימת הצהריים תיפתח אוטומטית בשעה שהגדרת: <b class="text-sky-700">${sch.afternoonTime}</b></p>
+                                <p class="text-xs text-slate-500">בשעה זו תקבל התראה ותוכל להיכנס ישירות להמשך התרגול.</p>
+                            </div>
+                        `;
+                    } else {
+                        activeStageHtml = `
+                            <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-5 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-sky-900">שלב 2: רשימת צהריים (רשימת הבוקר נעולה)</h3>
+                                    <span class="text-xs text-sky-700 font-medium">שעה מוגדרת: ${sch.afternoonTime}</span>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="app.speak('רשימת הצהריים: ${words.afternoon.join(', ')}', 0.88)" class="btn-press bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2">
+                                        <i data-lucide="volume-2" class="w-4 h-4"></i> השמע את מילות הצהריים
+                                    </button>
+                                    <button onclick="document.getElementById('afternoon-words-box').classList.toggle('hidden')" class="btn-press bg-white border border-sky-300 text-sky-800 px-4 py-2 rounded-xl text-sm font-medium">
+                                        הצג / הסתר מילים
+                                    </button>
+                                </div>
+                                <div id="afternoon-words-box" class="hidden flex flex-wrap gap-2 pt-2">
+                                    ${words.afternoon.map(w => `<span class="bg-white border border-sky-200 px-3 py-1.5 rounded-full text-sm font-bold">${w}</span>`).join('')}
+                                </div>
+                                <div class="space-y-1.5 pt-2 border-t border-sky-200/70">
+                                    <label class="text-xs font-bold text-sky-950 block">באיזו אסטרטגיה בחרת כדי לזכור את רשימת הצהריים?</label>
+                                    <textarea id="afternoon-strat-input" rows="2" placeholder="כתוב את האסטרטגיה או הסיפור שיצרת..." class="w-full rounded-xl border border-sky-200 p-3 text-sm bg-white"></textarea>
+                                </div>
+                                <button onclick="app.completeWordStage('afternoon')" class="btn-press w-full bg-sky-600 hover:bg-sky-700 text-white py-3 rounded-xl font-bold">
+                                    סיימתי ללמוד — נעל את רשימת הצהריים עד הערב
+                                </button>
+                            </div>
+                        `;
+                    }
+                } else if (!wp.eveningDone) {
+                    if (!this.isTimeReached(sch.eveningTime)) {
+                        activeStageHtml = `
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                                    <i data-lucide="moon" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-slatecalm-700">רשימות הבוקר והצהריים הושלמו וננעלו</h3>
+                                <p class="text-sm text-slate-600">בדיקת השליפה של הערב תיפתח אוטומטית בשעה שהגדרת: <b class="text-indigo-700">${sch.eveningTime}</b></p>
+                                <p class="text-xs text-slate-500">בשעה זו תקבל התראה לחזור ולבדוק אילו מילים ואסטרטגיות זכרת.</p>
+                            </div>
+                        `;
+                    } else {
+                        activeStageHtml = `
+                            <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-5 space-y-4">
+                                <h3 class="font-bold text-indigo-950">שלב 3: בדיקת שליפה בערב (מילים + אסטרטגיות)</h3>
+                                <p class="text-xs text-slate-600">נסה להיזכר אילו מילים הופיעו בכל רשימה והאם אתה זוכר את האסטרטגיה שבה השתמשת:</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="space-y-1.5">
+                                        <label class="text-xs font-bold text-amber-900">מילים מרשימת בוקר:</label>
+                                        <input id="ev-m-words" type="text" placeholder="כתוב מילים שזכרת..." class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-sm">
+                                        <input id="ev-m-strat" type="text" placeholder="האם זכרת את האסטרטגיה מהבוקר?" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs">
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="text-xs font-bold text-sky-900">מילים מרשימת צהריים:</label>
+                                        <input id="ev-a-words" type="text" placeholder="כתוב מילים שזכרת..." class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-sm">
+                                        <input id="ev-a-strat" type="text" placeholder="האם זכרת את האסטרטגיה מהצהריים?" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs">
+                                    </div>
+                                </div>
+                                <button onclick="app.checkEveningWords()" class="btn-press w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold">
+                                    בדוק שליפה והשווה לאסטרטגיות שבחרת
+                                </button>
+                                <div id="evening-words-feedback"></div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    activeStageHtml = `
+                        <div class="bg-sage-50 border border-sage-200 rounded-2xl p-5 text-center space-y-2">
+                            <div class="text-sage-700 font-bold">✓ השלמת את כל שלושת שלבי זכירת המילים להיום!</div>
+                            <p class="text-xs text-slate-600">מחר תיפתח רשימה חדשה לחלוטין של מילים מקטגוריות שונות.</p>
+                        </div>
+                    `;
+                }
+
+                return `<div class="fade-in space-y-6">
+                    <button onclick="app.navigate('dashboard')" class="text-sm text-slate-600 flex items-center gap-1 font-medium"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה למסך הבית</button>
+                    <div class="watercolor-card rounded-3xl p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slatecalm-700">זכירת מילים ואסטרטגיות</h2>
+                                <p class="text-xs text-slate-500">כל שלב נפתח רק בשעה שהגדרת. המילים להאזנה בדיפולט.</p>
+                            </div>
+                            <button onclick="app.requestNotificationPermission()" class="btn-press text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-full font-bold flex items-center gap-1">
+                                <i data-lucide="bell" class="w-3.5 h-3.5"></i> הפעל התראות
+                            </button>
+                        </div>
+                        <div class="bg-white/80 border border-sage-200 rounded-2xl p-3 flex flex-wrap items-center gap-3 text-xs">
+                            <span class="font-bold text-slatecalm-700">שעות תזכורת יומיות:</span>
+                            <label>בוקר <input type="time" value="${sch.morningTime}" onchange="app.data.schedule.morningTime=this.value;app.saveData();app.navigate('words');" class="border rounded px-1.5 py-0.5"></label>
+                            <label>צהריים <input type="time" value="${sch.afternoonTime}" onchange="app.data.schedule.afternoonTime=this.value;app.saveData();app.navigate('words');" class="border rounded px-1.5 py-0.5"></label>
+                            <label>ערב <input type="time" value="${sch.eveningTime}" onchange="app.data.schedule.eveningTime=this.value;app.saveData();app.navigate('words');" class="border rounded px-1.5 py-0.5"></label>
+                        </div>
+                        ${activeStageHtml}
+                    </div>
+                </div>`;
+            },
+
+            completeWordStage(stage) {
+                if (stage === 'morning') {
+                    this.data.wordsProgress.morningStrategy = document.getElementById('morning-strat-input')?.value.trim() || 'לא נרשמה אסטרטגיה';
+                    this.data.wordsProgress.morningDone = true;
+                    this.showToast(`רשימת הבוקר ננעלה! רשימת הצהריים תיפתח בשעה ${this.data.schedule.afternoonTime}.`);
+                } else {
+                    this.data.wordsProgress.afternoonStrategy = document.getElementById('afternoon-strat-input')?.value.trim() || 'לא נרשמה אסטרטגיה';
+                    this.data.wordsProgress.afternoonDone = true;
+                    this.showToast(`רשימת הצהריים ננעלה! בדיקת הערב תיפתח בשעה ${this.data.schedule.eveningTime}.`);
+                }
+                this.saveData();
+                this.navigate('words');
+            },
+
+            checkEveningWords() {
+                const words = getTodayWords();
+                const mIn = document.getElementById('ev-m-words')?.value || '';
+                const aIn = document.getElementById('ev-a-words')?.value || '';
+                const mHit = words.morning.filter(w => mIn.includes(w)).length;
+                const aHit = words.afternoon.filter(w => aIn.includes(w)).length;
+                const wp = this.data.wordsProgress;
+                wp.eveningDone = true;
+                this.saveData();
+                document.getElementById('evening-words-feedback').innerHTML = `
+                    <div class="bg-white border border-indigo-200 rounded-xl p-4 text-sm space-y-2 mt-3">
+                        <div><b>תוצאת שליפה:</b> זכרת ${mHit}/4 מרשימת הבוקר ו-${aHit}/4 מרשימת הצהריים.</div>
+                        <div class="text-xs text-slate-600"><b>האסטרטגיה שרשמת בבוקר:</b> ${wp.morningStrategy}</div>
+                        <div class="text-xs text-slate-600"><b>האסטרטגיה שרשמת בצהריים:</b> ${wp.afternoonStrategy}</div>
+                    </div>
+                `;
+            },
+
+            renderEveningSummary() {
+                const sessions = this.data.sessions || [];
+                const dc = this.data.dailyCompleted || {};
+                const doneCount = Object.values(dc).filter(Boolean).length;
+                const avgAcc = sessions.length ? Math.round(sessions.reduce((s, x) => s + (x.accuracy || 0), 0) / sessions.length) : 0;
+                const totalConfabs = sessions.reduce((s, x) => s + (x.confabulations || 0), 0);
+
+                return `<div class="fade-in space-y-5">
+                    <button onclick="app.navigate('dashboard')" class="text-sm text-slate-600 flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה</button>
+                    <div class="watercolor-card rounded-3xl p-6 space-y-5">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slatecalm-700">סיכום סוף יום – ${new Date().toLocaleDateString('he-IL')}</h2>
+                            <p class="text-xs text-slate-500">מבט מרוכז על הביצועים, מסקנות והצעות לייעול למחר</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="bg-white/90 border border-sage-200 rounded-2xl p-3">
+                                <div class="text-2xl font-bold text-sage-700">${doneCount}/4</div>
+                                <div class="text-xs text-slate-500">משימות שהושלמו</div>
+                            </div>
+                            <div class="bg-white/90 border border-sky-200 rounded-2xl p-3">
+                                <div class="text-2xl font-bold text-sky-700">${avgAcc}%</div>
+                                <div class="text-xs text-slate-500">דיוק ממוצע</div>
+                            </div>
+                            <div class="bg-white/90 border border-amber-200 rounded-2xl p-3">
+                                <div class="text-2xl font-bold text-amber-700">${totalConfabs}</div>
+                                <div class="text-xs text-slate-500">קונפבולציות</div>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-2 text-sm">
+                            <div class="font-bold text-indigo-900">הצעות לייעול למחר:</div>
+                            <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs">
+                                <li>${doneCount < 4 ? 'כדאי לחלק את המשימות לשני סשנים קצרים כדי להשלים את כל הצ׳ק-ליסט.' : 'כל הכבוד על השלמת כל המשימות היומיות! שמור על הרצף.'}</li>
+                                <li>${avgAcc < 75 ? 'במשימות השמיעתיות מומלץ לרשום ראשי תיבות לפני המעבר לשאלות.' : 'הדיוק שלך גבוה – אפשר לנסות להסתמך פחות על הצגת המילים.'}</li>
+                                <li>המשך לעצור לפני כל תשובה ולשאול: "האם שמעתי/קראתי את זה בוודאות?"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            getPersonalizedDailyScenario() {
+                const prof = this.data?.profile || {};
+                const age = Number(this.data?.age) || 25;
+                const ints = prof.interests || [];
+                if (ints.includes('בישול ואפייה')) {
+                    return {
+                        title: 'הכנות לארוחת ערב וקניות',
+                        audioText: 'היי, לקראת הארוחה הערב: צריך לקנות שמן זית כתית, עשבי תיבול טריים ופרמזן. את הרוטב שמים על אש נמוכה ב-18:30, ואת התנור מחממים ל-190 מעלות רק ב-19:00.'
+                    };
+                }
+                if (ints.includes('ספורט וכושר') || (prof.occupations || []).includes('ספורט וכושר')) {
+                    return {
+                        title: 'תכנון אימון וסידורים',
+                        audioText: 'תזכורת להיום: אימון הכוח הועבר מ-17:00 ל-18:15. אל תשכח להביא בקבוק מים, מגבת ואת הגומיות. בדרך חזרה צריך לאסוף חבילה מהדואר.'
+                    };
+                }
+                if (ints.includes('טכנולוגיה')) {
+                    return {
+                        title: 'עדכון גרסה וציוד עבודה',
+                        audioText: 'שימו לב: שיחת הסינכרון עם הצוות הוזזה ל-11:30. לפני השיחה צריך לעדכן את הדרייב, להכין את מצגת המוצר ולוודא שהמיקרופון מחובר.'
+                    };
+                }
+                return getTodayScenario(age);
+            },
+
+            getPersonalizedShortTermText() {
+                const prof = this.data?.profile || {};
+                const occs = prof.occupations || [];
+                if (occs.includes('עבודה / קריירה') && !occs.includes('לימודים אקדמיים')) {
+                    return {
+                        title: 'הודעה קולית ממנהל/ת הצוות',
+                        audioText: 'היי, תזכורת לגבי ישיבת הצוות ביום חמישי. הישיבה עברה מחדר 302 לחדר 405 בקומה הרביעית. לפני המפגש עליכם לעבור על דוח הרבעון מספר 7 ולהביא עותק מודפס של תקציר היעדים. מועד ההגשה הסופי של הפרויקט הוא ב-18 במאי.'
+                    };
+                }
+                return CONTENT.shortTerm;
+            },
+
+            renderWorkingMemoryMenu() {
+                const todayDaily = this.getPersonalizedDailyScenario();
+                const sub = this.data.wmSubCompleted || { schedule: false, filter: false, update: false };
+                const doneCount = Object.values(sub).filter(Boolean).length;
+                const itemBtn = (key, title) => `
+                    <button onclick="app.openWmTask('${key}')" class="btn-press w-full text-right bg-white border ${sub[key] ? 'border-sage-400 bg-sage-50/70' : 'border-sky-100'} rounded-2xl p-4 font-bold flex items-center justify-between transition">
+                        <span>${title}</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full ${sub[key] ? 'bg-sage-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                            ${sub[key] ? '✓ הושלם' : 'ממתין'}
+                        </span>
+                    </button>
+                `;
+                return `<div class="fade-in space-y-5">
+                    <button onclick="app.navigate('dashboard')" class="text-sm text-slate-600 flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה</button>
+                    <div class="watercolor-card rounded-3xl p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-xl font-bold text-slatecalm-700">בחר משימה בזיכרון עבודה ויומי</h2>
+                            <span class="text-xs font-bold bg-sage-100 text-sage-800 px-3 py-1 rounded-full">${doneCount}/3 הושלמו</span>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between gap-2">
+                            <div class="text-sm"><b>תרחיש מותאם אישית עבורך (גיל ${this.data.age}):</b> ${todayDaily.title}</div>
+                            <button onclick="app.speak('${todayDaily.audioText.replace(/'/g, "\\'")}', 0.92)" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">השמע</button>
+                        </div>
+                        ${itemBtn('schedule', 'משימה א׳: תעדוף לו"ז')}
+                        ${itemBtn('filter', 'משימה ב׳: סינון ומיון')}
+                        ${itemBtn('update', 'משימה ג׳: עדכון דינמי')}
+                    </div>
+                </div>`;
+            },
+
+            completeWmSubTask(key, acc = 85) {
+                if (!this.data.wmSubCompleted) {
+                    this.data.wmSubCompleted = { schedule: false, filter: false, update: false };
+                }
+                this.data.wmSubCompleted[key] = true;
+                this.sessionTemp.wmScores = this.sessionTemp.wmScores || [];
+                this.sessionTemp.wmScores.push(acc);
+                this.saveData();
+
+                const order = ['schedule', 'filter', 'update'];
+                const nextTask = order.find(k => !this.data.wmSubCompleted[k]);
+
+                if (nextTask) {
+                    this.showToast('המשימה הושלמה! עוברים אוטומטית למשימה הבאה.');
+                    this.openWmTask(nextTask);
+                } else {
+                    const scores = this.sessionTemp.wmScores;
+                    const avgAcc = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+                    this.sessionTemp.results = { accuracy: avgAcc, avgConfidence: 2.5, confabulations: 0 };
+                    this.markDailyTaskDone('wm');
+                    this.showToast('כל 3 המשימות בזיכרון עבודה הושלמו!');
+                    this.navigate('reflection');
+                }
+            },
+
+            openWmTask(mode) {
+                const c = document.getElementById('app-container');
+                if (mode === 'schedule') { this.sessionTemp.wmOrder = [...CONTENT.workingMemory.tasks].sort(() => Math.random() - 0.5); c.innerHTML = this.renderWorkingMemory(); }
+                else if (mode === 'filter') c.innerHTML = this.renderWmFiltering();
+                else c.innerHTML = this.renderWmUpdating();
+                lucide.createIcons();
+            },
+
+            renderWorkingMemory() {
+                const wm = CONTENT.workingMemory;
+                return `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <button onclick="app.navigate('wm')" class="text-sm text-slate-600 flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה למשימות</button>
+                    <h2 class="text-xl font-bold">${wm.title}</h2>
+                    <button onclick="app.speak('${wm.scenarioText.replace(/'/g, "\\'")}', 0.95)" class="bg-sky-600 text-white px-4 py-2 rounded-xl text-sm font-bold">השמע הודעה</button>
+                    <div class="space-y-2" id="wm-order-list">${this.sessionTemp.wmOrder.map((t, i) => `<div id="wm-row-${i}" class="flex justify-between items-center bg-white border border-slate-200 rounded-xl p-3 transition"><span>${i + 1}. ${t.label}</span><div class="flex items-center gap-2"><span id="wm-badge-${i}" class="text-xs font-bold"></span><button onclick="app.moveWm(${i},-1)" class="px-2">↑</button><button onclick="app.moveWm(${i},1)" class="px-2">↓</button></div></div>`).join('')}</div>
+                    <div id="wm-feedback" class="hidden rounded-2xl p-4 text-sm space-y-2"></div>
+                    <button id="wm-check-btn" onclick="app.checkWorkingMemory()" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">בדוק סדר</button>
+                </div>`;
+            },
+            moveWm(i, d) { const l = this.sessionTemp.wmOrder, n = i + d; if (n < 0 || n >= l.length) return; [l[i], l[n]] = [l[n], l[i]]; document.getElementById('app-container').innerHTML = this.renderWorkingMemory(); lucide.createIcons(); },
+            checkWorkingMemory() {
+                let ok = 0;
+                this.sessionTemp.wmOrder.forEach((t, i) => {
+                    const row = document.getElementById(`wm-row-${i}`);
+                    const badge = document.getElementById(`wm-badge-${i}`);
+                    if (t.correctOrder === i + 1) {
+                        ok++;
+                        if (row) row.className = 'flex justify-between items-center bg-emerald-50 border-2 border-emerald-400 rounded-xl p-3 transition';
+                        if (badge) badge.innerHTML = '<span class="text-emerald-700">✓ נכון</span>';
+                    } else {
+                        if (row) row.className = 'flex justify-between items-center bg-rose-50 border-2 border-rose-400 rounded-xl p-3 transition';
+                        if (badge) badge.innerHTML = `<span class="text-rose-700">✗ שגוי (מיקום נכון: ${t.correctOrder})</span>`;
+                    }
+                });
+                const acc = Math.round((ok / 4) * 100);
+                const fb = document.getElementById('wm-feedback');
+                fb.classList.remove('hidden');
+                fb.className = `rounded-2xl p-4 text-sm space-y-3 border ${ok === 4 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+                fb.innerHTML = `
+                    <div class="font-bold">תוצאת בדיקה: ${ok}/4 פריטים במקום הנכון (${acc}%)</div>
+                    ${ok < 4 ? '<div class="text-xs">שים לב לשורות המסומנות באדום. תוכל להאזין שוב ולתקן את הסדר או להמשיך למשימה הבאה.</div>' : '<div class="text-xs">כל הכבוד! סידרת את כל המשימות בסדר הנכון.</div>'}
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        ${ok < 4 ? '<button onclick="app.openWmTask(\'schedule\')" class="bg-white border border-rose-300 text-rose-700 px-4 py-2 rounded-xl text-xs font-bold">נסה שוב</button>' : ''}
+                        <button onclick="app.completeWmSubTask(\'schedule\', ${acc})" class="bg-sage-600 text-white px-4 py-2 rounded-xl text-xs font-bold">המשך למשימה הבאה</button>
+                    </div>
+                `;
+            },
+            renderWmFiltering() {
+                const wf = CONTENT.wmFiltering;
+                return `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <button onclick="app.navigate('wm')" class="text-sm text-slate-600 flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה למשימות</button>
+                    <h2 class="text-xl font-bold">${wf.title}</h2>
+                    <button onclick="app.speak('${wf.audioText.replace(/'/g, "\\'")}', 0.95)" class="bg-sky-600 text-white px-4 py-2 rounded-xl text-sm">השמע</button>
+                    ${wf.items.map(it => `<div id="wf-row-${it.id}" class="flex flex-wrap justify-between items-center gap-2 bg-white border border-slate-200 p-3 rounded-xl transition"><span class="text-sm">${it.label}</span><div class="flex items-center gap-2"><span id="wf-badge-${it.id}" class="text-xs font-bold"></span><select id="wf_${it.id}" class="border rounded-lg p-1 text-sm"><option value="">בחר...</option><option>עבודה</option><option>אקדמיה</option><option>אישי</option><option>מסיח (לא התבקש)</option></select></div></div>`).join('')}
+                    <div id="wf-feedback" class="hidden rounded-2xl p-4 text-sm space-y-2"></div>
+                    <button onclick="app.checkWmFiltering()" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">בדוק מיון</button>
+                </div>`;
+            },
+            checkWmFiltering() {
+                const wf = CONTENT.wmFiltering;
+                let ok = 0;
+                wf.items.forEach(it => {
+                    const sel = document.getElementById(`wf_${it.id}`);
+                    const row = document.getElementById(`wf-row-${it.id}`);
+                    const badge = document.getElementById(`wf-badge-${it.id}`);
+                    const val = sel ? sel.value : '';
+                    if (val === it.correct) {
+                        ok++;
+                        if (row) row.className = 'flex flex-wrap justify-between items-center gap-2 bg-emerald-50 border-2 border-emerald-400 p-3 rounded-xl transition';
+                        if (badge) badge.innerHTML = '<span class="text-emerald-700">✓ נכון</span>';
+                    } else {
+                        if (row) row.className = 'flex flex-wrap justify-between items-center gap-2 bg-rose-50 border-2 border-rose-400 p-3 rounded-xl transition';
+                        if (badge) badge.innerHTML = `<span class="text-rose-700">${val ? '✗ שגוי' : '✗ לא סומן'} (נכון: ${it.correct})</span>`;
+                    }
+                });
+                const acc = Math.round((ok / wf.items.length) * 100);
+                const fb = document.getElementById('wf-feedback');
+                fb.classList.remove('hidden');
+                fb.className = `rounded-2xl p-4 text-sm space-y-3 border ${ok === wf.items.length ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+                fb.innerHTML = `
+                    <div class="font-bold">תוצאת בדיקה: ${ok}/${wf.items.length} נכונים (${acc}%)</div>
+                    ${ok < wf.items.length ? '<div class="text-xs">פריטים שלא סומנו או שסווגו לא נכון מסומנים באדום.</div>' : '<div class="text-xs">מצוין! כל הפריטים סווגו נכון.</div>'}
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        ${ok < wf.items.length ? '<button onclick="app.openWmTask(\'filter\')" class="bg-white border border-rose-300 text-rose-700 px-4 py-2 rounded-xl text-xs font-bold">נסה שוב</button>' : ''}
+                        <button onclick="app.completeWmSubTask(\'filter\', ${acc})" class="bg-sage-600 text-white px-4 py-2 rounded-xl text-xs font-bold">המשך למשימה הבאה</button>
+                    </div>
+                `;
+            },
+            renderWmUpdating() {
+                const wu = CONTENT.wmUpdating;
+                return `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <button onclick="app.navigate('wm')" class="text-sm text-slate-600 flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה למשימות</button>
+                    <h2 class="text-xl font-bold">${wu.title}</h2>
+                    <button onclick="app.speak('${wu.audioText.replace(/'/g, "\\'")}', 0.95)" class="bg-violet-600 text-white px-4 py-2 rounded-xl text-sm">השמע</button>
+                    ${wu.questions.map(q => `<div class="bg-white border p-3 rounded-xl text-sm font-bold">${q.text}</div>`).join('')}
+                    <button onclick="app.completeWmSubTask('update', 85)" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">סיום ובדיקה</button>
+                </div>`;
+            },
+            renderShortTermStep1() {
+                const stm = this.getPersonalizedShortTermText();
+                return `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <h2 class="text-xl font-bold">${stm.title}</h2>
+                    <p class="text-xs text-slate-500">התוכן הותאם אוטומטית לפי הפרופיל האישי והעיסוקי שלך.</p>
+                    <button onclick="app.speak('${stm.audioText.replace(/'/g, "\\'")}', 0.95)" class="bg-sage-600 text-white px-4 py-2 rounded-xl text-sm font-bold">השמע הודעה</button>
+                    <button onclick="app.renderQuizScreen(CONTENT.shortTerm.questions, 'מבחן שליפה - הודעה קולית')" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">סיימתי להאזין — עבור לשאלות</button>
+                </div>`;
+            },
+            renderAcademicSelector() {
+                const t = CONTENT.academicTexts[0];
+                return `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <h2 class="text-xl font-bold">${t.title}</h2>
+                    <div class="space-y-3">${t.paragraphs.map(p => `<p class="text-sm bg-white border p-3 rounded-xl">${p}</p>`).join('')}</div>
+                    <button onclick="app.renderQuizScreen(CONTENT.academicTexts[0].questions, 'מבחן זיהוי - טקסט אקדמי')" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">עבור לשאלות</button>
+                </div>`;
+            },
+            renderQuizScreen(qs, title) {
+                this.sessionTemp.activeQuestions = qs;
+                document.getElementById('app-container').innerHTML = `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <h2 class="text-xl font-bold">${title}</h2>
+                    ${qs.map((q, i) => `<div id="quiz-card-${q.id}" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 transition"><div class="font-bold text-sm flex justify-between items-center gap-2"><span>${i + 1}. ${q.text}</span><span id="quiz-badge-${q.id}" class="text-xs font-bold"></span></div>${q.options.map((o, oi) => `<label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="q_${q.id}" value="${oi}"> ${o}</label>`).join('')}<div id="quiz-exp-${q.id}" class="hidden text-xs pt-1 border-t border-slate-100"></div></div>`).join('')}
+                    <div id="quiz-summary-box" class="hidden rounded-2xl p-4 text-sm space-y-2"></div>
+                    <button id="quiz-submit-btn" onclick="app.evaluateQuiz()" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">בדוק תשובות</button>
+                </div>`;
+            },
+            evaluateQuiz() {
+                const qs = this.sessionTemp.activeQuestions;
+                let c = 0;
+                qs.forEach(q => {
+                    const s = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                    const card = document.getElementById(`quiz-card-${q.id}`);
+                    const badge = document.getElementById(`quiz-badge-${q.id}`);
+                    const exp = document.getElementById(`quiz-exp-${q.id}`);
+                    const isCorrect = s && parseInt(s.value, 10) === q.correct;
+                    if (isCorrect) {
+                        c++;
+                        if (card) card.className = 'bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-2 transition';
+                        if (badge) badge.innerHTML = '<span class="text-emerald-700">✓ נכון</span>';
+                    } else {
+                        if (card) card.className = 'bg-rose-50 border-2 border-rose-400 rounded-2xl p-4 space-y-2 transition';
+                        if (badge) badge.innerHTML = `<span class="text-rose-700">${s ? '✗ שגוי' : '✗ לא סומן'}</span>`;
+                    }
+                    if (exp) {
+                        exp.classList.remove('hidden');
+                        exp.className = `text-xs pt-2 border-t ${isCorrect ? 'border-emerald-200 text-emerald-900' : 'border-rose-200 text-rose-900'}`;
+                        exp.innerHTML = `<b>התשובה הנכונה:</b> ${q.options[q.correct]}${q.explanation ? ` — ${q.explanation}` : ''}`;
+                    }
+                });
+                const acc = Math.round((c / qs.length) * 100);
+                this.sessionTemp.results = { accuracy: acc, avgConfidence: 2.5, confabulations: 0 };
+                this.markDailyTaskDone(this.currentView === 'academic' ? 'academic' : 'stm');
+                const sumBox = document.getElementById('quiz-summary-box');
+                sumBox.classList.remove('hidden');
+                sumBox.className = `rounded-2xl p-4 text-sm space-y-3 border ${c === qs.length ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+                sumBox.innerHTML = `
+                    <div class="font-bold">סיכום מבחן: ${c}/${qs.length} תשובות נכונות (${acc}%)</div>
+                    <div class="text-xs">עבור על השאלות המסומנות באדום וההסברים שלהן לפני שתמשיך להערכה האישית.</div>
+                    <button onclick="app.navigate('reflection')" class="w-full bg-sage-600 text-white py-2.5 rounded-xl font-bold text-sm">המשך להערכה אישית</button>
+                `;
+                document.getElementById('quiz-submit-btn')?.classList.add('hidden');
+            },
+            renderReflection() {
+                return `<div class="fade-in watercolor-card rounded-3xl p-6 space-y-4">
+                    <h2 class="text-xl font-bold">הערכה אישית</h2>
+                    <textarea id="ref-keep" rows="2" placeholder="נקודות לשימור..." class="w-full border rounded-xl p-3 text-sm"></textarea>
+                    <textarea id="ref-improve" rows="2" placeholder="נקודות לשיפור למחר..." class="w-full border rounded-xl p-3 text-sm"></textarea>
+                    <button onclick="app.saveReflection()" class="w-full bg-sage-600 text-white py-3 rounded-xl font-bold">שמור ליומן</button>
+                </div>`;
+            },
+            saveReflection() {
+                const res = this.sessionTemp.results || { accuracy: 0, avgConfidence: 2, confabulations: 0 };
+                const improveText = document.getElementById('ref-improve').value || 'ניטור עצמי';
+                this.data.sessions.unshift({ date: new Date().toLocaleDateString('he-IL'), module: this.sessionTemp.moduleName || 'אימון', accuracy: res.accuracy, avgConfidence: res.avgConfidence, confabulations: res.confabulations, keep: document.getElementById('ref-keep').value || 'התמדה', improve: improveText });
+                this.data.lastImprovePoint = improveText;
+                this.data.streak = (this.data.streak || 0) + 1;
+                this.markDailyTaskDone('reflection');
+                this.saveData();
+                this.updateHeaderStreak();
+                this.navigate('progress');
+            },
+            renderProgressDashboard() {
+                return `<div class="fade-in space-y-4">
+                    <button onclick="app.navigate('dashboard')" class="text-sm text-slate-600 flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה</button>
+                    <div class="watercolor-card rounded-3xl p-6 space-y-3">
+                        <h2 class="text-xl font-bold">יומן מעקב אישי</h2>
+                        ${this.data.sessions.length ? this.data.sessions.map(s => `<div class="bg-white border rounded-xl p-3 text-sm"><b>${s.date}</b> — ${s.module} (${s.accuracy}%)<br><span class="text-xs text-slate-500">לשימור: ${s.keep} | לשיפור: ${s.improve}</span></div>`).join('') : '<p class="text-sm text-slate-400">עדיין אין תרגולים שמורים.</p>'}
+                    </div>
+                </div>`;
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
